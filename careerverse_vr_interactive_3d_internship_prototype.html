@@ -3,13 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CareerVerse VR — Digital Media & Marketing Internship Prototype</title>
-  <!-- Tailwind CSS -->
+  <title>CareerVerse VR by Motive Force — Interactive Prototype</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Three.js r128 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <!-- Google Fonts & FontAwesome -->
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     * { box-sizing: border-box; user-select: none; }
@@ -20,9 +17,10 @@
       height: 100%;
       overflow: hidden;
       background-color: #070b14;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Inter', sans-serif;
       color: #f8fafc;
     }
+    h1, h2, h3, .brand-font { font-family: 'Space Grotesk', sans-serif; }
     #vr-canvas {
       position: fixed;
       inset: 0;
@@ -34,58 +32,56 @@
     }
     #vr-canvas:active { cursor: grabbing; }
 
-    /* Subtle VR Lens Vignette & Scanline Overlay */
+    /* VR Lens Vignette (Disabled in Desktop WebGL Mode) */
     .vr-vignette {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 2;
-      background: radial-gradient(circle at center, transparent 58%, rgba(4, 7, 15, 0.72) 100%);
-      box-shadow: inset 0 0 80px rgba(79, 70, 229, 0.15);
+      background: radial-gradient(circle at center, transparent 58%, rgba(4, 7, 15, 0.75) 100%);
+      box-shadow: inset 0 0 80px rgba(29, 78, 216, 0.2);
+      transition: opacity 0.3s ease;
     }
 
-    /* Glassmorphism HUD Panels */
     .hud-glass {
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.82);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(99, 102, 241, 0.28);
+      border: 1px solid rgba(59, 130, 246, 0.3);
       box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .hud-card {
       background: rgba(30, 41, 59, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      transition: all 0.2s ease;
     }
     .hud-card:hover {
-      border-color: rgba(20, 184, 166, 0.65);
+      border-color: rgba(234, 88, 12, 0.7);
       background: rgba(30, 41, 59, 0.9);
       transform: translateY(-2px);
     }
     .hud-card.selected {
-      border-color: #14b8a6;
-      background: rgba(13, 148, 136, 0.22);
-      box-shadow: 0 0 20px rgba(20, 184, 166, 0.25);
+      border-color: #ea580c;
+      background: rgba(234, 88, 12, 0.18);
+      box-shadow: 0 0 18px rgba(234, 88, 12, 0.25);
     }
 
-    /* Voice Equalizer Bars */
     @keyframes eqPulse {
       0%, 100% { height: 6px; }
       50% { height: 22px; }
     }
     .eq-bar {
       width: 3px;
-      background: #14b8a6;
+      background: #ea580c;
       border-radius: 999px;
       animation: eqPulse 0.9s ease-in-out infinite;
     }
-    .eq-bar:nth-child(2) { animation-delay: 0.15s; background: #6366f1; }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; background: #3b82f6; }
     .eq-bar:nth-child(3) { animation-delay: 0.3s; }
-    .eq-bar:nth-child(4) { animation-delay: 0.45s; background: #6366f1; }
+    .eq-bar:nth-child(4) { animation-delay: 0.45s; background: #3b82f6; }
     .eq-bar:nth-child(5) { animation-delay: 0.2s; }
 
-    /* 3D Floating Hotspot Pins */
     .hotspot-pin {
       position: absolute;
       z-index: 5;
@@ -102,138 +98,130 @@
       position: absolute;
       inset: -4px;
       border-radius: 9999px;
-      border: 2px solid #14b8a6;
+      border: 2px solid #ea580c;
       animation: pingRing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
     }
 
-    /* Custom Scrollbar inside modal */
     ::-webkit-scrollbar { width: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.4); border-radius: 999px; }
-
+    ::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.4); border-radius: 999px; }
     .mono { font-family: 'JetBrains Mono', monospace; }
   </style>
 </head>
 <body>
 
-  <!-- Three.js WebGL Viewport -->
   <canvas id="vr-canvas"></canvas>
-  <div class="vr-vignette"></div>
+  <div id="vr-vignette" class="vr-vignette"></div>
 
-  <!-- 3D Projected Spatial Hotspots (Updated dynamically via Three.js projection) -->
+  <!-- 3D Spatial Hotspots -->
   <div id="hotspots-layer" class="fixed inset-0 pointer-events-none z-10">
-    <!-- Hotspot 1: Client Brief Tablet -->
-    <button id="hs-tablet" onclick="goToStep(1)" class="hotspot-pin pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full hud-glass text-xs font-semibold text-teal-300 border border-teal-400/50 shadow-lg">
-      <span class="relative w-2.5 h-2.5 rounded-full bg-teal-400 ping-circle"></span>
-      <span><i class="fa-solid fa-tablet-screen-button mr-1"></i>Client Brief Tablet</span>
+    <button id="hs-tablet" onclick="goToStep(1)" class="hotspot-pin pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full hud-glass text-xs font-semibold text-orange-300 border border-orange-400/50 shadow-lg">
+      <span class="relative w-2.5 h-2.5 rounded-full bg-orange-400 ping-circle"></span>
+      <span><i class="fa-solid fa-tablet-screen-button mr-1"></i>Client Brief</span>
     </button>
 
-    <!-- Hotspot 2: Audience Analytics Monitor -->
-    <button id="hs-monitor" onclick="goToStep(2)" class="hotspot-pin pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full hud-glass text-xs font-semibold text-indigo-300 border border-indigo-400/50 shadow-lg">
-      <span class="relative w-2.5 h-2.5 rounded-full bg-indigo-400 ping-circle"></span>
-      <span><i class="fa-solid fa-chart-pie mr-1"></i>Audience Monitor</span>
+    <button id="hs-monitor" onclick="goToStep(2)" class="hotspot-pin pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full hud-glass text-xs font-semibold text-blue-300 border border-blue-400/50 shadow-lg">
+      <span class="relative w-2.5 h-2.5 rounded-full bg-blue-400 ping-circle"></span>
+      <span><i class="fa-solid fa-chart-pie mr-1"></i>Customer Data</span>
     </button>
 
-    <!-- Hotspot 3: AI Supervisor Avatar -->
-    <button id="hs-supervisor" onclick="pulseSupervisor()" class="hotspot-pin pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full hud-glass text-xs font-semibold text-cyan-300 border border-cyan-400/50 shadow-lg">
-      <span class="relative w-2.5 h-2.5 rounded-full bg-cyan-400 ping-circle"></span>
-      <span><i class="fa-solid fa-user-tie mr-1"></i>Alex Chen (AI Director)</span>
+    <button id="hs-supervisor" onclick="pulseSupervisor()" class="hotspot-pin pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full hud-glass text-xs font-semibold text-amber-300 border border-amber-400/50 shadow-lg">
+      <span class="relative w-2.5 h-2.5 rounded-full bg-amber-400 ping-circle"></span>
+      <span><i class="fa-solid fa-user-tie mr-1"></i>AI Supervisor</span>
     </button>
 
-    <!-- Hotspot 4: Strategy Board -->
-    <button id="hs-board" onclick="goToStep(3)" class="hotspot-pin pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full hud-glass text-xs font-semibold text-purple-300 border border-purple-400/50 shadow-lg">
-      <span class="relative w-2.5 h-2.5 rounded-full bg-purple-400 ping-circle"></span>
-      <span><i class="fa-solid fa-bullseye mr-1"></i>Campaign Board</span>
+    <button id="hs-board" onclick="goToStep(3)" class="hotspot-pin pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full hud-glass text-xs font-semibold text-sky-300 border border-sky-400/50 shadow-lg">
+      <span class="relative w-2.5 h-2.5 rounded-full bg-sky-400 ping-circle"></span>
+      <span><i class="fa-solid fa-bullseye mr-1"></i>Channel Board</span>
     </button>
   </div>
 
-  <!-- TOP VR TELEMETRY & DEMO CONTROL BAR -->
+  <!-- TOP TELEMETRY, ACCESS PLAN & DEMO CONTROL BAR -->
   <header class="fixed top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl hud-glass">
-    <!-- Brand & Scenario Title -->
+    <!-- Brand & Motive Force Tag -->
     <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-teal-400 flex items-center justify-center shadow-lg shadow-indigo-500/30">
-        <i class="fa-solid fa-vr-cardboard text-slate-950 text-base"></i>
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-orange-500 flex items-center justify-center shadow-lg">
+        <i class="fa-solid fa-vr-cardboard text-white text-base"></i>
       </div>
       <div>
         <div class="flex items-center gap-2">
-          <span class="font-extrabold tracking-tight text-sm sm:text-base text-white">CareerVerse <span class="text-teal-400">VR</span></span>
-          <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">MVP v1.0</span>
+          <span class="brand-font font-bold tracking-tight text-sm sm:text-base text-white">CareerVerse <span class="text-orange-400">VR</span></span>
+          <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">By Motive Force</span>
         </div>
-        <p class="text-[11px] text-slate-400">Scenario: <span class="text-slate-200 font-medium">Digital Media &amp; Marketing Internship</span></p>
+        <p class="text-[11px] text-slate-400">MVP Scenario: <span class="text-slate-200 font-medium">Digital Media &amp; Marketing Internship</span></p>
       </div>
     </div>
 
-    <!-- Center 5-Step Mission Progress Stepper -->
-    <div class="hidden lg:flex items-center gap-1.5 bg-slate-950/60 px-3 py-1.5 rounded-xl border border-slate-800" id="stepper-bar">
-      <!-- Populated by JS -->
-    </div>
+    <!-- Center 5-Step User Journey Stepper -->
+    <div class="hidden xl:flex items-center gap-1.5 bg-slate-950/70 px-3 py-1.5 rounded-xl border border-slate-800" id="stepper-bar"></div>
 
-    <!-- Right Controls: VR Status + Auto-Demo Button -->
-    <div class="flex items-center gap-2.5">
-      <!-- VR Headset Telemetry -->
-      <div class="hidden md:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-slate-950/60 border border-slate-800 text-[11px] mono text-slate-300">
-        <span class="flex items-center gap-1 text-teal-400"><i class="fa-solid fa-circle text-[7px] animate-pulse"></i> 90 FPS</span>
-        <span class="text-slate-600">|</span>
-        <span><i class="fa-solid fa-battery-three-quarters text-emerald-400 mr-1"></i>94%</span>
-        <span class="text-slate-600">|</span>
-        <span><i class="fa-solid fa-microphone text-indigo-400 mr-1"></i>ON</span>
+    <!-- Right Controls: Plan Switcher (Free vs HK$199/sem), Device Mode, Auto-Demo -->
+    <div class="flex items-center gap-2">
+      <!-- Free Trial vs Premium HK$199/sem Toggle -->
+      <div class="flex items-center bg-slate-950/80 p-1 rounded-xl border border-slate-700 text-[11px] font-bold">
+        <button id="btn-plan-free" onclick="setAccessPlan('free')" class="px-2.5 py-1 rounded-lg transition cursor-pointer text-slate-400 hover:text-white">
+          Free Trial
+        </button>
+        <button id="btn-plan-premium" onclick="setAccessPlan('premium')" class="px-2.5 py-1 rounded-lg transition cursor-pointer bg-orange-600 text-white shadow">
+          Premium (HK$199/sem)
+        </button>
       </div>
 
-      <!-- Toggle Workspace HUD Minimize (for clear 3D view) -->
-      <button onclick="toggleHudVisibility()" id="btn-toggle-hud" title="Toggle VR Workspace View" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
-        <i class="fa-solid fa-eye mr-1"></i><span class="hidden sm:inline">3D View</span>
+      <!-- VR Headset vs Desktop WebGL Mode Toggle (Risk Mitigation Feature) -->
+      <button onclick="toggleDeviceMode()" id="btn-device-mode" title="Switch between VR Headset & Desktop WebGL Mode" class="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer">
+        <i class="fa-solid fa-vr-cardboard text-blue-400" id="device-icon"></i>
+        <span id="device-label">VR Headset</span>
       </button>
 
-      <!-- Auto-Demo (35s) Recorder Mode Button -->
-      <button onclick="toggleAutoDemo()" id="btn-auto-demo" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-500 hover:from-indigo-500 hover:to-teal-400 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 transition cursor-pointer">
+      <!-- Auto-Demo (35s) Button -->
+      <button onclick="toggleAutoDemo()" id="btn-auto-demo" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg transition cursor-pointer">
         <i class="fa-solid fa-play" id="demo-icon"></i>
         <span id="demo-btn-text">Auto-Demo (35s)</span>
       </button>
     </div>
   </header>
 
-  <!-- AUTO-DEMO PROGRESS BANNER (Visible only during 35s automated walkthrough) -->
-  <div id="demo-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-xl px-4 py-2 rounded-xl bg-slate-950/90 border border-teal-400/50 shadow-2xl flex items-center justify-between gap-3">
-    <div class="flex items-center gap-2 text-xs font-semibold text-teal-300">
+  <!-- AUTO-DEMO PROGRESS BANNER -->
+  <div id="demo-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-xl px-4 py-2 rounded-xl bg-slate-950/95 border border-orange-400/60 shadow-2xl flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2 text-xs font-semibold text-orange-300">
       <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
-      <span>REC DEMO MODE</span>
-      <span class="text-slate-400 font-normal" id="demo-caption">Initializing VR Office...</span>
+      <span>DEMO WALKTHROUGH</span>
+      <span class="text-slate-300 font-normal" id="demo-caption">Starting VR Internship...</span>
     </div>
     <div class="flex items-center gap-2">
-      <div class="w-28 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-        <div id="demo-progress-fill" class="h-full bg-gradient-to-r from-indigo-500 to-teal-400 transition-all duration-300" style="width: 0%"></div>
+      <div class="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+        <div id="demo-progress-fill" class="h-full bg-gradient-to-r from-blue-500 to-orange-500 transition-all duration-300" style="width: 0%"></div>
       </div>
       <span id="demo-timer" class="mono text-[11px] text-slate-300">00:00 / 00:35</span>
     </div>
   </div>
 
-  <!-- MAIN INTERACTIVE WORKSPACE HUD CONTAINER -->
-  <main id="workspace-hud" class="fixed inset-x-3 bottom-3 top-20 z-20 pointer-events-none flex flex-col lg:flex-row items-end lg:items-stretch justify-between gap-3 transition-opacity duration-300">
+  <!-- MAIN WORKSPACE HUD -->
+  <main id="workspace-hud" class="fixed inset-x-3 bottom-3 top-20 z-20 pointer-events-none flex flex-col lg:flex-row items-end lg:items-stretch justify-between gap-3">
 
-    <!-- LEFT COLUMN: AI VIRTUAL SUPERVISOR & LIVE TELEMETRY -->
-    <aside class="w-full lg:w-[340px] pointer-events-auto flex flex-col justify-between gap-3 shrink-0">
+    <!-- LEFT COLUMN: AI VIRTUAL SUPERVISOR & PLAN COMPARISON -->
+    <aside class="w-full lg:w-[350px] pointer-events-auto flex flex-col justify-between gap-3 shrink-0">
       
       <!-- Feature 3: AI Virtual Supervisor Card -->
-      <div id="supervisor-card" class="hud-glass rounded-2xl p-4 flex flex-col gap-3 transition-all duration-300">
+      <div id="supervisor-card" class="hud-glass rounded-2xl p-4 flex flex-col gap-3 relative overflow-hidden">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <div class="relative w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-400 p-0.5">
-              <div class="w-full h-full rounded-[10px] bg-slate-900 flex items-center justify-center text-teal-300 text-lg">
-                <i class="fa-solid fa-user-astronaut"></i>
+            <div class="relative w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-600 to-orange-500 p-0.5">
+              <div class="w-full h-full rounded-[10px] bg-slate-900 flex items-center justify-center text-orange-400 text-lg">
+                <i class="fa-solid fa-user-tie"></i>
               </div>
               <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-900"></span>
             </div>
             <div>
               <div class="flex items-center gap-1.5">
                 <h2 class="text-sm font-bold text-white">Alex Chen</h2>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-semibold">AI Mentor</span>
+                <span id="ai-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 font-semibold">AI Supervisor</span>
               </div>
-              <p class="text-[11px] text-slate-400">Senior Marketing Director • Nova Agency</p>
+              <p class="text-[11px] text-slate-400">Marketing Director • Motive Force XR</p>
             </div>
           </div>
 
-          <!-- Voice Wave Animation -->
-          <div class="flex items-center gap-1 h-6 px-2 rounded-lg bg-slate-950/60 border border-slate-800" title="AI Voice Active">
+          <div class="flex items-center gap-1 h-6 px-2 rounded-lg bg-slate-950/60 border border-slate-800" id="voice-eq">
             <div class="eq-bar"></div>
             <div class="eq-bar"></div>
             <div class="eq-bar"></div>
@@ -242,100 +230,96 @@
           </div>
         </div>
 
-        <!-- Dynamic AI Dialogue Bubble -->
-        <div class="bg-slate-950/70 border border-indigo-500/25 rounded-xl p-3 text-xs leading-relaxed text-slate-200 relative">
-          <p id="ai-dialogue-text">
-            "Welcome to Nova Creative Agency! Put on your headset focus—our client <strong>NovaBrew</strong> just sent over their Gen-Z cold brew launch brief. Review it on your desk tablet to get started."
-          </p>
+        <!-- AI Dialogue Box -->
+        <div class="bg-slate-950/75 border border-blue-500/25 rounded-xl p-3 text-xs leading-relaxed text-slate-200">
+          <p id="ai-dialogue-text"></p>
         </div>
 
-        <!-- Quick AI Hint Trigger -->
         <div class="flex items-center justify-between text-[11px]">
-          <span class="text-slate-400"><i class="fa-solid fa-sparkles text-amber-400 mr-1"></i>Adaptive LLM Coaching</span>
-          <button onclick="askAiHint()" class="text-teal-400 hover:text-teal-300 font-semibold underline underline-offset-2 cursor-pointer">
-            Ask for Hint
+          <span id="plan-status-label" class="text-orange-300 font-semibold"><i class="fa-solid fa-crown mr-1"></i>Premium AI Coaching Active</span>
+          <button onclick="askAiHint()" class="text-blue-400 hover:text-blue-300 font-semibold underline underline-offset-2 cursor-pointer">
+            Ask Supervisor
           </button>
         </div>
       </div>
 
-      <!-- Feature 4: Live Skill Telemetry Tracker (Hidden on small mobile to preserve 3D view) -->
+      <!-- Feature 4: Performance Telemetry & Access Tier Summary -->
       <div class="hidden sm:flex hud-glass rounded-2xl p-4 flex-col gap-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-300"><i class="fa-solid fa-gauge-high text-indigo-400 mr-1.5"></i>Live VR Skill Telemetry</span>
-          <span class="mono text-xs font-bold text-teal-400" id="live-overall-score">Score: 82%</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-300"><i class="fa-solid fa-chart-simple text-orange-400 mr-1.5"></i>Performance Telemetry</span>
+          <span class="mono text-xs font-bold text-orange-400" id="live-overall-score">Score: 88%</span>
         </div>
 
         <div class="space-y-2 text-[11px]">
           <div>
             <div class="flex justify-between text-slate-300 mb-1">
-              <span>Strategic Audience Fit</span>
-              <span class="mono text-teal-300" id="metric-strategy">80%</span>
+              <span>Customer Targeting Accuracy</span>
+              <span class="mono text-blue-300" id="metric-strategy">90%</span>
             </div>
             <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="bar-strategy" class="h-full bg-teal-400 transition-all duration-500" style="width: 80%"></div>
+              <div id="bar-strategy" class="h-full bg-blue-500 transition-all duration-500" style="width: 90%"></div>
             </div>
           </div>
 
           <div>
             <div class="flex justify-between text-slate-300 mb-1">
-              <span>Budget Allocation Efficiency</span>
-              <span class="mono text-indigo-300" id="metric-budget">85%</span>
+              <span>Channel Budget Efficiency</span>
+              <span class="mono text-orange-300" id="metric-budget">88%</span>
             </div>
             <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="bar-budget" class="h-full bg-indigo-400 transition-all duration-500" style="width: 85%"></div>
+              <div id="bar-budget" class="h-full bg-orange-500 transition-all duration-500" style="width: 88%"></div>
             </div>
           </div>
 
           <div>
             <div class="flex justify-between text-slate-300 mb-1">
-              <span>Executive Pitch Clarity</span>
-              <span class="mono text-cyan-300" id="metric-pitch">80%</span>
+              <span>Marketing Proposal Pitch</span>
+              <span class="mono text-sky-300" id="metric-pitch">86%</span>
             </div>
             <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="bar-pitch" class="h-full bg-cyan-400 transition-all duration-500" style="width: 80%"></div>
+              <div id="bar-pitch" class="h-full bg-sky-400 transition-all duration-500" style="width: 86%"></div>
             </div>
           </div>
         </div>
-        <p class="text-[10px] text-slate-400 mt-0.5"><i class="fa-solid fa-arrows-up-down-left-right mr-1"></i>Drag background to look around the 3D VR office</p>
+
+        <div class="pt-1 border-t border-slate-800 flex items-center justify-between text-[10px] text-slate-400">
+          <span><i class="fa-solid fa-arrows-up-down-left-right mr-1"></i>Drag scene to look around</span>
+          <span class="text-slate-300 font-semibold" id="tier-badge-footer">All Missions Unlocked</span>
+        </div>
       </div>
     </aside>
 
-    <!-- RIGHT COLUMN: INTERACTIVE WORKPLACE MISSION TERMINAL (5-STEP MVP) -->
+    <!-- RIGHT COLUMN: 5-STEP DIGITAL MEDIA & MARKETING MISSION TERMINAL -->
     <section class="w-full lg:w-[540px] pointer-events-auto hud-glass rounded-2xl p-4 sm:p-5 flex flex-col justify-between max-h-[62vh] lg:max-h-full overflow-y-auto">
-      
-      <!-- Step Header -->
       <div>
         <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-700/70">
           <div>
-            <span id="step-badge" class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-400/30">
-              Mission 1 of 5 • Client Brief
+            <span id="step-badge" class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">
+              Task 1 of 5 • Client Brief
             </span>
-            <h1 id="step-title" class="text-lg sm:text-xl font-extrabold text-white mt-1.5">
-              Understand Client Brief: NovaBrew
+            <h1 id="step-title" class="text-lg sm:text-xl font-bold text-white mt-1.5">
+              Understand a Client Brief
             </h1>
           </div>
           <div class="text-right shrink-0">
-            <span class="text-[10px] text-slate-400 block">Campaign Budget</span>
-            <span class="mono text-sm font-bold text-emerald-400">HK$50,000</span>
+            <span class="text-[10px] text-slate-400 block">Client Budget</span>
+            <span class="mono text-sm font-bold text-orange-400">HK$50,000</span>
           </div>
         </div>
 
-        <!-- Dynamic Mission Step Body -->
-        <div id="mission-content" class="space-y-3">
-          <!-- Injected dynamically via JS -->
-        </div>
+        <div id="mission-content" class="space-y-3"></div>
       </div>
 
-      <!-- Mission Navigation Footer -->
+      <!-- Navigation Footer -->
       <div class="flex items-center justify-between pt-3 mt-4 border-t border-slate-700/70">
         <button id="btn-prev" onclick="prevStep()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer">
-          <i class="fa-solid fa-arrow-left mr-1.5"></i>Back
+          <i class="fa-solid fa-arrow-left mr-1.5"></i>Previous
         </button>
 
-        <div class="flex items-center gap-1.5 lg:hidden" id="mobile-dots"></div>
+        <div class="flex items-center gap-1.5 xl:hidden" id="mobile-dots"></div>
 
-        <button id="btn-next" onclick="nextStep()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 transition cursor-pointer">
-          <span>Accept Brief &amp; Research</span><i class="fa-solid fa-arrow-right ml-1.5"></i>
+        <button id="btn-next" onclick="nextStep()" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shadow-lg transition cursor-pointer">
+          <span>Next Task</span><i class="fa-solid fa-arrow-right ml-1.5"></i>
         </button>
       </div>
     </section>
@@ -344,50 +328,43 @@
 
   <script>
     // =========================================================================
-    // 1. STATE MANAGEMENT FOR DIGITAL MEDIA & MARKETING INTERNSHIP MVP
+    // 1. STATE MANAGEMENT (MATCHING REVISED GUIDELINES)
     // =========================================================================
     const state = {
       currentStep: 1,
-      hudVisible: true,
+      accessPlan: 'premium', // 'free' vs 'premium' (HK$199/semester)
+      deviceMode: 'vr',      // 'vr' vs 'desktop' (WebGL fallback mode)
       autoDemoActive: false,
       demoInterval: null,
       demoSeconds: 0,
-      // Mission User Choices
-      briefAcknowledged: true,
-      selectedPersona: 'genz_commuters', // Default optimal choice pre-highlighted or selectable
+      selectedPersona: 'genz_students',
       channels: {
-        tiktok: { name: 'TikTok & IG Reels', cost: 22000, reach: '140K', fit: 95, selected: true },
-        xhs: { name: 'Xiaohongshu (RED) KOLs', cost: 18000, reach: '85K', fit: 92, selected: true },
-        youtube: { name: 'YouTube Shorts Ads', cost: 10000, reach: '60K', fit: 84, selected: true },
-        print: { name: 'Traditional MTR Posters', cost: 25000, reach: '90K', fit: 45, selected: false }
+        instagram: { name: 'Instagram Reels & Stories', cost: 20000, reach: '125K', fit: 95, selected: true },
+        tiktok: { name: 'TikTok Creator Challenges', cost: 18000, reach: '150K', fit: 93, selected: true },
+        youtube: { name: 'YouTube Shorts Ads', cost: 12000, reach: '70K', fit: 86, selected: true },
+        mtr: { name: 'MTR Lightbox Posters', cost: 26000, reach: '85K', fit: 48, selected: false }
       },
-      pitchAngle: 'energy_aesthetic',
-      pitchDelivered: false,
-      scores: {
-        strategy: 85,
-        budget: 90,
-        pitch: 84
-      }
+      pitchAngle: 'campus_energy',
+      scores: { strategy: 90, budget: 88, pitch: 86 }
     };
 
     const stepMeta = [
-      { id: 1, short: '1. Brief', badge: 'Mission 1 of 5 • Virtual Tablet', title: 'Understand Client Brief: NovaBrew', btn: 'Start Audience Research', camTarget: { x: -0.6, y: 1.55, z: 2.3, lookX: -0.7, lookY: 1.0, lookZ: 0.2 } },
-      { id: 2, short: '2. Research', badge: 'Mission 2 of 5 • Analytics Desk', title: 'Research Target Customers', btn: 'Select Marketing Channels', camTarget: { x: 0.7, y: 1.65, z: 2.2, lookX: 0.65, lookY: 1.25, lookZ: -0.2 } },
-      { id: 3, short: '3. Channels', badge: 'Mission 3 of 5 • Media Mix', title: 'Select Marketing Channels (HK$50K)', btn: 'Prepare Executive Pitch', camTarget: { x: 0.0, y: 1.75, z: 2.5, lookX: 0.0, lookY: 1.35, lookZ: -0.8 } },
-      { id: 4, short: '4. Pitch', badge: 'Mission 4 of 5 • Boardroom Pitch', title: 'Present Proposal to AI Director', btn: 'Submit & View AI Feedback', camTarget: { x: -0.15, y: 1.65, z: 2.0, lookX: 0.0, lookY: 1.35, lookZ: -0.7 } },
-      { id: 5, short: '5. Feedback', badge: 'Mission 5 of 5 • Performance Report', title: 'Personalized AI Performance Report', btn: 'Restart Simulation', camTarget: { x: 0.0, y: 1.85, z: 2.8, lookX: 0.0, lookY: 1.25, lookZ: -0.4 } }
+      { id: 1, short: '1. Brief', badge: 'Task 1 of 5 • Client Brief', title: 'Understand a Client Brief', btn: 'Research Target Customers', camTarget: { x: -0.6, y: 1.55, z: 2.3, lookX: -0.7, lookY: 1.0, lookZ: 0.2 } },
+      { id: 2, short: '2. Customers', badge: 'Task 2 of 5 • Customer Research', title: 'Research Target Customers', btn: 'Select Marketing Channels', camTarget: { x: 0.7, y: 1.65, z: 2.2, lookX: 0.65, lookY: 1.25, lookZ: -0.2 } },
+      { id: 3, short: '3. Channels', badge: 'Task 3 of 5 • Channel Strategy', title: 'Select Marketing Channels', btn: 'Present Marketing Proposal', camTarget: { x: 0.0, y: 1.75, z: 2.5, lookX: 0.0, lookY: 1.35, lookZ: -0.8 } },
+      { id: 4, short: '4. Proposal', badge: 'Task 4 of 5 • Proposal Pitch', title: 'Present a Marketing Proposal', btn: 'Receive Performance Feedback', camTarget: { x: -0.15, y: 1.65, z: 2.0, lookX: 0.0, lookY: 1.35, lookZ: -0.7 } },
+      { id: 5, short: '5. Feedback', badge: 'Task 5 of 5 • Performance Feedback', title: 'Receive Performance Feedback', btn: 'Restart Simulation', camTarget: { x: 0.0, y: 1.85, z: 2.8, lookX: 0.0, lookY: 1.25, lookZ: -0.4 } }
     ];
 
     // =========================================================================
-    // 2. THREE.JS 3D MODERN CREATIVE AGENCY ENVIRONMENT
+    // 2. THREE.JS 3D VIRTUAL WORKPLACE SIMULATION
     // =========================================================================
-    let scene, camera, renderer, supervisorMesh, holoRing, screenGlow;
+    let scene, camera, renderer, supervisorMesh, holoRing;
     let targetCamPos = new THREE.Vector3(0, 1.75, 2.5);
     let targetLookAt = new THREE.Vector3(0, 1.25, -0.4);
     let currentLookAt = new THREE.Vector3(0, 1.25, -0.4);
     let isDragging = false, prevMouse = { x: 0, y: 0 }, userYaw = 0, userPitch = 0;
 
-    // 3D Hotspot anchor points in world space
     const hotspotAnchors = {
       tablet: new THREE.Vector3(-0.78, 0.92, 0.35),
       monitor: new THREE.Vector3(0.75, 1.28, -0.05),
@@ -399,44 +376,42 @@
       const canvas = document.getElementById('vr-canvas');
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0x070b14);
-      scene.fog = new THREE.FogExp2(0x070b14, 0.085);
+      scene.fog = new THREE.FogExp2(0x070b14, 0.08);
 
       camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 50);
       camera.position.copy(targetCamPos);
 
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.shadowMap.enabled = true;
 
-      // Ambient & Studio Rim Lighting
-      const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.65);
-      scene.add(ambientLight);
+      scene.add(new THREE.AmbientLight(0x94a3b8, 0.7));
 
-      const indigoSpot = new THREE.PointLight(0x6366f1, 2.2, 10);
-      indigoSpot.position.set(-2.2, 2.8, 1.5);
-      scene.add(indigoSpot);
+      const blueLight = new THREE.PointLight(0x1d4ed8, 2.4, 10);
+      blueLight.position.set(-2.2, 2.8, 1.5);
+      scene.add(blueLight);
 
-      const tealSpot = new THREE.PointLight(0x14b8a6, 2.0, 10);
-      tealSpot.position.set(2.2, 2.5, 1.2);
-      scene.add(tealSpot);
+      const orangeLight = new THREE.PointLight(0xea580c, 1.8, 10);
+      orangeLight.position.set(2.2, 2.5, 1.2);
+      scene.add(orangeLight);
 
-      const frontKey = new THREE.DirectionalLight(0xf8fafc, 0.85);
-      frontKey.position.set(0, 3.5, 2.5);
-      scene.add(frontKey);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
+      keyLight.position.set(0, 3.5, 2.5);
+      scene.add(keyLight);
 
-      // Sleek Agency Floor with Subtle Grid
-      const floorGeo = new THREE.PlaneGeometry(16, 16);
-      const floorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.4 });
-      const floor = new THREE.Mesh(floorGeo, floorMat);
+      // Office Floor & Grid
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(16, 16),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.4 })
+      );
       floor.rotation.x = -Math.PI / 2;
       scene.add(floor);
 
-      const gridHelper = new THREE.GridHelper(14, 28, 0x4f46e5, 0x1e293b);
+      const gridHelper = new THREE.GridHelper(14, 28, 0x1d4ed8, 0x1e293b);
       gridHelper.position.y = 0.005;
       scene.add(gridHelper);
 
-      // Back Glass Wall & City Skyline Neon Accents
+      // Back Wall & Motive Force Accent Strip
       const backWall = new THREE.Mesh(
         new THREE.BoxGeometry(8, 3.6, 0.12),
         new THREE.MeshStandardMaterial({ color: 0x0b1120, roughness: 0.2, metalness: 0.7 })
@@ -444,15 +419,14 @@
       backWall.position.set(0, 1.8, -2.2);
       scene.add(backWall);
 
-      // Glowing Agency Logo Strip on Back Wall
       const neonBar = new THREE.Mesh(
         new THREE.BoxGeometry(3.2, 0.08, 0.05),
-        new THREE.MeshBasicMaterial({ color: 0x14b8a6 })
+        new THREE.MeshBasicMaterial({ color: 0xea580c })
       );
       neonBar.position.set(0, 2.55, -2.12);
       scene.add(neonBar);
 
-      // Modern Executive Desk
+      // Executive Desk
       const deskTop = new THREE.Mesh(
         new THREE.BoxGeometry(2.6, 0.08, 1.15),
         new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.25, metalness: 0.5 })
@@ -460,15 +434,13 @@
       deskTop.position.set(0, 0.82, 0.1);
       scene.add(deskTop);
 
-      // Desk Glowing Edge Trim
       const deskTrim = new THREE.Mesh(
         new THREE.BoxGeometry(2.62, 0.02, 1.17),
-        new THREE.MeshBasicMaterial({ color: 0x4f46e5 })
+        new THREE.MeshBasicMaterial({ color: 0x1d4ed8 })
       );
       deskTrim.position.set(0, 0.82, 0.1);
       scene.add(deskTrim);
 
-      // Desk Legs
       const legMat = new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.8, roughness: 0.2 });
       const legL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.82, 0.9), legMat);
       legL.position.set(-1.15, 0.41, 0.1);
@@ -476,15 +448,15 @@
       legR.position.set(1.15, 0.41, 0.1);
       scene.add(legL, legR);
 
-      // 1. Client Brief Tablet on Left Side of Desk
+      // Client Brief Tablet
       const tabletGroup = new THREE.Group();
       const tabletBody = new THREE.Mesh(
         new THREE.BoxGeometry(0.42, 0.02, 0.3),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.2 })
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8 })
       );
       const tabletScreen = new THREE.Mesh(
         new THREE.PlaneGeometry(0.38, 0.26),
-        new THREE.MeshBasicMaterial({ color: 0x14b8a6 })
+        new THREE.MeshBasicMaterial({ color: 0xea580c })
       );
       tabletScreen.rotation.x = -Math.PI / 2;
       tabletScreen.position.y = 0.012;
@@ -493,7 +465,7 @@
       tabletGroup.rotation.y = 0.28;
       scene.add(tabletGroup);
 
-      // 2. Curved Analytics Monitor on Right Side of Desk
+      // Customer Research Monitor
       const monitorGroup = new THREE.Group();
       const stand = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.32, 0.06), legMat);
       stand.position.y = 0.16;
@@ -502,9 +474,9 @@
         new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7 })
       );
       bezel.position.y = 0.42;
-      screenGlow = new THREE.Mesh(
+      const screenGlow = new THREE.Mesh(
         new THREE.PlaneGeometry(0.72, 0.39),
-        new THREE.MeshBasicMaterial({ color: 0x4f46e5 })
+        new THREE.MeshBasicMaterial({ color: 0x1d4ed8 })
       );
       screenGlow.position.set(0, 0.42, 0.022);
       monitorGroup.add(stand, bezel, screenGlow);
@@ -512,24 +484,23 @@
       monitorGroup.rotation.y = -0.35;
       scene.add(monitorGroup);
 
-      // 3. AI Virtual Supervisor Holographic Avatar Across Desk
+      // AI Virtual Supervisor Hologram
       supervisorMesh = new THREE.Group();
       const torso = new THREE.Mesh(
         new THREE.CylinderGeometry(0.18, 0.24, 0.52, 24),
-        new THREE.MeshStandardMaterial({ color: 0x312e81, emissive: 0x1e1b4b, roughness: 0.3, transparent: true, opacity: 0.92 })
+        new THREE.MeshStandardMaterial({ color: 0x1e3a8a, emissive: 0x172554, roughness: 0.3, transparent: true, opacity: 0.92 })
       );
       torso.position.y = 1.15;
 
       const head = new THREE.Mesh(
         new THREE.SphereGeometry(0.14, 24, 24),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45, roughness: 0.2, transparent: true, opacity: 0.9 })
+        new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xc2410c, emissiveIntensity: 0.4, roughness: 0.2, transparent: true, opacity: 0.92 })
       );
       head.position.y = 1.54;
 
-      // Holographic Halo Ring around AI Director
       holoRing = new THREE.Mesh(
         new THREE.TorusGeometry(0.32, 0.012, 16, 48),
-        new THREE.MeshBasicMaterial({ color: 0x14b8a6 })
+        new THREE.MeshBasicMaterial({ color: 0x3b82f6 })
       );
       holoRing.rotation.x = Math.PI / 2;
       holoRing.position.y = 0.92;
@@ -538,14 +509,14 @@
       supervisorMesh.position.set(0, 0, -0.85);
       scene.add(supervisorMesh);
 
-      // 4. Campaign Strategy Presentation Board on Left Wall
+      // Channel Strategy Board
       const boardFrame = new THREE.Mesh(
         new THREE.BoxGeometry(1.1, 0.72, 0.05),
         new THREE.MeshStandardMaterial({ color: 0x1e293b })
       );
       const boardScreen = new THREE.Mesh(
         new THREE.PlaneGeometry(1.02, 0.64),
-        new THREE.MeshBasicMaterial({ color: 0x1e1b4b })
+        new THREE.MeshBasicMaterial({ color: 0x172554 })
       );
       boardScreen.position.z = 0.028;
       const boardGroup = new THREE.Group();
@@ -554,7 +525,6 @@
       boardGroup.rotation.y = 0.45;
       scene.add(boardGroup);
 
-      // Mouse / Touch VR Head-Look Drag Controls
       canvas.addEventListener('mousedown', (e) => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; });
       window.addEventListener('mouseup', () => { isDragging = false; });
       window.addEventListener('mousemove', (e) => {
@@ -592,7 +562,7 @@
         const y = (-(projected.y * 0.5) + 0.5) * window.innerHeight;
         el.style.left = `${x}px`;
         el.style.top = `${y}px`;
-        el.style.opacity = state.hudVisible ? '0.92' : '1';
+        el.style.opacity = '0.94';
       });
     }
 
@@ -601,21 +571,14 @@
       requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      // Subtle floating animation on AI Supervisor Hologram
       if (supervisorMesh) {
         supervisorMesh.position.y = Math.sin(t * 2.2) * 0.035;
         holoRing.rotation.z = t * 1.4;
       }
 
-      // Smooth VR Camera Interpolation + User Head Pan
       camera.position.lerp(targetCamPos, 0.06);
-      const panOffset = new THREE.Vector3(
-        Math.sin(userYaw) * 1.4,
-        Math.sin(userPitch) * 0.8,
-        0
-      );
-      const desiredLook = targetLookAt.clone().add(panOffset);
-      currentLookAt.lerp(desiredLook, 0.08);
+      const panOffset = new THREE.Vector3(Math.sin(userYaw) * 1.4, Math.sin(userPitch) * 0.8, 0);
+      currentLookAt.lerp(targetLookAt.clone().add(panOffset), 0.08);
       camera.lookAt(currentLookAt);
 
       updateHotspotPositions();
@@ -623,7 +586,56 @@
     }
 
     // =========================================================================
-    // 3. INTERACTIVE 5-STEP MISSION RENDERING & LOGIC
+    // 3. ACCESS PLANS (FREE TRIAL VS PREMIUM HK$199/SEMESTER) & DEVICE MODE
+    // =========================================================================
+    function setAccessPlan(plan) {
+      state.accessPlan = plan;
+      const btnFree = document.getElementById('btn-plan-free');
+      const btnPrem = document.getElementById('btn-plan-premium');
+      const planLabel = document.getElementById('plan-status-label');
+      const tierFooter = document.getElementById('tier-badge-footer');
+      const aiBadge = document.getElementById('ai-badge');
+
+      if (plan === 'premium') {
+        btnPrem.className = 'px-2.5 py-1 rounded-lg transition cursor-pointer bg-orange-600 text-white shadow';
+        btnFree.className = 'px-2.5 py-1 rounded-lg transition cursor-pointer text-slate-400 hover:text-white';
+        planLabel.innerHTML = '<i class="fa-solid fa-crown mr-1"></i>Premium Plan (HK$199/sem) Active';
+        planLabel.className = 'text-orange-300 font-semibold';
+        tierFooter.textContent = 'Full Simulation + AI Supervisor';
+        aiBadge.textContent = 'AI Supervisor';
+        supervisorMesh.visible = true;
+      } else {
+        btnFree.className = 'px-2.5 py-1 rounded-lg transition cursor-pointer bg-blue-600 text-white shadow';
+        btnPrem.className = 'px-2.5 py-1 rounded-lg transition cursor-pointer text-slate-400 hover:text-white';
+        planLabel.innerHTML = '<i class="fa-solid fa-lock mr-1"></i>Free Trial: 1 Mission + Basic Feedback';
+        planLabel.className = 'text-blue-300 font-semibold';
+        tierFooter.textContent = 'Upgrade for AI Supervisor';
+        aiBadge.textContent = 'Locked (Free Trial)';
+        supervisorMesh.visible = false;
+      }
+      renderStepContent();
+    }
+
+    function toggleDeviceMode() {
+      const vignette = document.getElementById('vr-vignette');
+      const icon = document.getElementById('device-icon');
+      const label = document.getElementById('device-label');
+
+      if (state.deviceMode === 'vr') {
+        state.deviceMode = 'desktop';
+        vignette.style.opacity = '0';
+        icon.className = 'fa-solid fa-desktop text-orange-400';
+        label.textContent = 'Desktop WebGL';
+      } else {
+        state.deviceMode = 'vr';
+        vignette.style.opacity = '1';
+        icon.className = 'fa-solid fa-vr-cardboard text-blue-400';
+        label.textContent = 'VR Headset';
+      }
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE 5-TASK DIGITAL MEDIA & MARKETING MISSION
     // =========================================================================
     function renderStepper() {
       const bar = document.getElementById('stepper-bar');
@@ -633,7 +645,7 @@
         const done = s.id < state.currentStep;
         return `
           <button onclick="goToStep(${s.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
-            active ? 'bg-indigo-600 text-white shadow' : done ? 'text-teal-400 hover:bg-slate-800' : 'text-slate-400 hover:text-slate-200'
+            active ? 'bg-blue-600 text-white shadow' : done ? 'text-orange-400 hover:bg-slate-800' : 'text-slate-400 hover:text-slate-200'
           }">
             ${done ? '<i class="fa-solid fa-check mr-1"></i>' : ''}${s.short}
           </button>
@@ -641,27 +653,19 @@
       }).join('');
 
       dots.innerHTML = stepMeta.map(s => `
-        <span class="w-2 h-2 rounded-full ${s.id === state.currentStep ? 'bg-teal-400 w-4' : 'bg-slate-600'} transition-all"></span>
+        <span class="w-2 h-2 rounded-full ${s.id === state.currentStep ? 'bg-orange-400 w-4' : 'bg-slate-600'} transition-all"></span>
       `).join('');
     }
 
     function updateTelemetryUI() {
-      // Calculate dynamic scores from user decisions
-      const personaScore = state.selectedPersona === 'genz_commuters' ? 95 : 72;
-      
-      let totalCost = 0;
-      let fitSum = 0;
-      let count = 0;
+      const personaScore = state.selectedPersona === 'genz_students' ? 94 : 70;
+      let totalCost = 0, fitSum = 0, count = 0;
       Object.values(state.channels).forEach(c => {
-        if (c.selected) {
-          totalCost += c.cost;
-          fitSum += c.fit;
-          count++;
-        }
+        if (c.selected) { totalCost += c.cost; fitSum += c.fit; count++; }
       });
       const avgFit = count > 0 ? Math.round(fitSum / count) : 50;
-      const budgetScore = (totalCost > 0 && totalCost <= 50000) ? Math.min(98, Math.round((totalCost / 50000) * 96)) : 55;
-      const pitchScore = state.pitchAngle === 'energy_aesthetic' ? 94 : 82;
+      const budgetScore = (totalCost > 0 && totalCost <= 50000) ? Math.min(96, Math.round((totalCost / 50000) * 95)) : 55;
+      const pitchScore = state.pitchAngle === 'campus_energy' ? 92 : 78;
 
       state.scores.strategy = Math.round((personaScore + avgFit) / 2);
       state.scores.budget = budgetScore;
@@ -671,13 +675,10 @@
 
       document.getElementById('metric-strategy').textContent = `${state.scores.strategy}%`;
       document.getElementById('bar-strategy').style.width = `${state.scores.strategy}%`;
-
       document.getElementById('metric-budget').textContent = `${state.scores.budget}%`;
       document.getElementById('bar-budget').style.width = `${state.scores.budget}%`;
-
       document.getElementById('metric-pitch').textContent = `${state.scores.pitch}%`;
       document.getElementById('bar-pitch').style.width = `${state.scores.pitch}%`;
-
       document.getElementById('live-overall-score').textContent = `Score: ${overall}%`;
     }
 
@@ -688,59 +689,67 @@
       document.getElementById('btn-next').innerHTML = `<span>${meta.btn}</span><i class="fa-solid fa-arrow-right ml-1.5"></i>`;
       document.getElementById('btn-prev').disabled = state.currentStep === 1;
 
-      // Move 3D VR Camera smoothly to focus on relevant desk station
       targetCamPos.set(meta.camTarget.x, meta.camTarget.y, meta.camTarget.z);
       targetLookAt.set(meta.camTarget.lookX, meta.camTarget.lookY, meta.camTarget.lookZ);
 
       const container = document.getElementById('mission-content');
       const aiText = document.getElementById('ai-dialogue-text');
+      const isFree = state.accessPlan === 'free';
+
+      if (isFree) {
+        aiText.innerHTML = `<span class="text-blue-300 font-semibold">[Free Trial Mode]</span> Basic workplace experience enabled. Upgrade to <strong>Premium (HK$199/semester)</strong> to unlock real-time AI Virtual Supervisor coaching.`;
+      }
 
       if (state.currentStep === 1) {
-        aiText.innerHTML = `"Welcome to Nova Creative Agency! Review <strong>NovaBrew's</strong> product launch brief on your VR desk tablet. Pay close attention to their <strong>HK$50,000 budget</strong> and <strong>Gen-Z awareness KPI</strong>."`;
+        if (!isFree) {
+          aiText.innerHTML = `"Welcome to our Digital Media Agency! Start by reviewing the <strong>NovaBrew Cold Brew</strong> client brief on your desk tablet—note the <strong>HK$50,000 budget</strong> and <strong>Gen-Z awareness goal</strong>."`;
+        }
         container.innerHTML = `
-          <div class="p-3.5 rounded-xl bg-slate-950/75 border border-teal-500/30 space-y-2.5">
+          <div class="p-3.5 rounded-xl bg-slate-950/75 border border-orange-500/30 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-teal-400 uppercase tracking-wider"><i class="fa-solid fa-mug-hot mr-1.5"></i>Client: NovaBrew Craft Coffee</span>
-              <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-semibold">Q3 Product Launch</span>
+              <span class="text-xs font-bold text-orange-400 uppercase tracking-wider"><i class="fa-solid fa-file-lines mr-1.5"></i>Client Brief: NovaBrew HK</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-semibold">Product Launch</span>
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">
-              NovaBrew is launching a zero-sugar <strong>Oat-Milk Cold Brew Can</strong> in Hong Kong convenience stores and university campuses.
+              Launch a new zero-sugar <strong>Oat-Milk Cold Brew</strong> across Hong Kong universities and convenience stores within 4 weeks.
             </p>
             <div class="grid grid-cols-3 gap-2 pt-1">
               <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                <span class="text-[10px] text-slate-400 block">Primary Target</span>
+                <span class="text-[10px] text-slate-400 block">Target Market</span>
                 <span class="text-xs font-bold text-white">Gen-Z (18–25)</span>
               </div>
               <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                <span class="text-[10px] text-slate-400 block">Campaign KPI</span>
-                <span class="text-xs font-bold text-teal-400">+30% Recall</span>
+                <span class="text-[10px] text-slate-400 block">Primary KPI</span>
+                <span class="text-xs font-bold text-orange-400">+30% Recall</span>
               </div>
               <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                <span class="text-[10px] text-slate-400 block">Timeline</span>
-                <span class="text-xs font-bold text-indigo-300">4 Weeks</span>
+                <span class="text-[10px] text-slate-400 block">Ad Budget</span>
+                <span class="text-xs font-bold text-blue-300">HK$50,000</span>
               </div>
             </div>
           </div>
-          <div class="flex items-center gap-2.5 p-3 rounded-xl bg-indigo-500/10 border border-indigo-400/25 text-xs text-indigo-200">
-            <i class="fa-solid fa-circle-check text-teal-400 text-base"></i>
-            <span>Brief objectives extracted to your VR wrist HUD. Ready to inspect audience insights.</span>
+          <div class="flex items-center gap-2.5 p-3 rounded-xl bg-blue-500/10 border border-blue-400/25 text-xs text-blue-200">
+            <i class="fa-solid fa-circle-check text-orange-400 text-base"></i>
+            <span>Brief objectives verified. Proceed to research target customers.</span>
           </div>
         `;
       } else if (state.currentStep === 2) {
-        aiText.innerHTML = `"Good. Now look at the analytics monitor on your right. Select the <strong>primary customer segment</strong> with the highest daily caffeine purchase frequency and short-video engagement."`;
+        if (!isFree) {
+          aiText.innerHTML = `"Check the customer analytics monitor on your right. Select the <strong>target customer segment</strong> with the highest daily iced-coffee demand and social video engagement."`;
+        }
         const personas = [
-          { id: 'genz_commuters', title: 'University Students & Young Commuters (18–25)', tag: '94% Match • High Short-Video Usage', desc: 'Buys iced coffee 4x/week; discovers new drinks via TikTok, IG Reels & Xiaohongshu.' },
-          { id: 'corp_execs', title: 'Corporate Office Executives (35–50)', tag: '58% Match • LinkedIn / Email Focus', desc: 'Prefers traditional hot espresso; less responsive to trendy canned cold brew.' },
-          { id: 'families', title: 'Suburban Family Shoppers (30–45)', tag: '46% Match • Supermarket Bulk Buyers', desc: 'Focuses on household groceries rather than single-serve grab-and-go cans.' }
+          { id: 'genz_students', title: 'University Students & Young Professionals (18–25)', tag: '94% Audience Match', desc: 'Purchases iced coffee 4x/week; discovers new drinks via Instagram Reels & TikTok.' },
+          { id: 'senior_execs', title: 'Corporate Senior Managers (40–55)', tag: '56% Audience Match', desc: 'Prefers traditional hot espresso; low engagement with canned cold brew ads.' },
+          { id: 'homemakers', title: 'Suburban Household Shoppers (30–45)', tag: '45% Audience Match', desc: 'Focuses on bulk supermarket groceries rather than grab-and-go convenience cans.' }
         ];
         container.innerHTML = `
-          <p class="text-xs text-slate-300">Select the optimal target audience persona based on NovaBrew's campaign data:</p>
+          <p class="text-xs text-slate-300">Choose the primary target customer segment for NovaBrew's campaign:</p>
           <div class="space-y-2">
             ${personas.map(p => `
               <div onclick="selectPersona('${p.id}')" class="hud-card p-3 rounded-xl cursor-pointer ${state.selectedPersona === p.id ? 'selected' : ''}">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-bold text-white">${p.title}</span>
-                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${p.id === 'genz_commuters' ? 'bg-teal-500/20 text-teal-300' : 'bg-slate-800 text-slate-400'}">${p.tag}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${p.id === 'genz_students' ? 'bg-orange-500/20 text-orange-300' : 'bg-slate-800 text-slate-400'}">${p.tag}</span>
                 </div>
                 <p class="text-[11px] text-slate-400 mt-1">${p.desc}</p>
               </div>
@@ -751,13 +760,14 @@
         let total = 0;
         Object.values(state.channels).forEach(c => { if (c.selected) total += c.cost; });
         const overBudget = total > 50000;
-        aiText.innerHTML = overBudget
-          ? `"Careful! Your selected channels exceed the <strong>HK$50,000</strong> client cap. Toggle off traditional print to maximize digital ROI."`
-          : `"Smart digital channel mix! Allocating <strong>HK$${total.toLocaleString()}</strong> across short-form social maximizes Gen-Z impressions within budget."`;
-
+        if (!isFree) {
+          aiText.innerHTML = overBudget
+            ? `"Watch your spend! Your channels total <strong>HK$${total.toLocaleString()}</strong>, exceeding the <strong>HK$50,000</strong> budget. Deselect offline MTR posters."`
+            : `"Great channel selection! Allocating <strong>HK$${total.toLocaleString()}</strong> across short-form social media maximizes Gen-Z reach within budget."`;
+        }
         container.innerHTML = `
           <div class="flex items-center justify-between text-xs bg-slate-950/70 px-3 py-2 rounded-xl border border-slate-800">
-            <span class="text-slate-300">Allocated Media Spend:</span>
+            <span class="text-slate-300">Selected Channel Spend:</span>
             <span class="mono font-bold ${overBudget ? 'text-rose-400' : 'text-emerald-400'}">HK$${total.toLocaleString()} / HK$50,000</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -765,10 +775,10 @@
               <div onclick="toggleChannel('${key}')" class="hud-card p-3 rounded-xl cursor-pointer ${ch.selected ? 'selected' : ''}">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-bold text-white">${ch.name}</span>
-                  <i class="fa-solid ${ch.selected ? 'fa-square-check text-teal-400' : 'fa-square text-slate-600'}"></i>
+                  <i class="fa-solid ${ch.selected ? 'fa-square-check text-orange-400' : 'fa-square text-slate-600'}"></i>
                 </div>
                 <div class="flex items-center justify-between mt-2 text-[11px]">
-                  <span class="mono text-indigo-300 font-semibold">HK$${ch.cost.toLocaleString()}</span>
+                  <span class="mono text-blue-300 font-semibold">HK$${ch.cost.toLocaleString()}</span>
                   <span class="text-slate-400">Est. Reach: <strong class="text-slate-200">${ch.reach}</strong></span>
                 </div>
               </div>
@@ -776,68 +786,79 @@
           </div>
         `;
       } else if (state.currentStep === 4) {
-        aiText.innerHTML = `"We're live in the virtual boardroom. Choose your core creative pitch angle and deliver your executive summary to me!"`;
+        if (!isFree) {
+          aiText.innerHTML = `"Step up to the virtual boardroom! Choose your creative campaign angle and present your marketing proposal to me."`;
+        }
         container.innerHTML = `
           <div class="space-y-2">
-            <label class="text-xs font-semibold text-slate-300 block">1. Select Core Creative Pitch Hook:</label>
+            <label class="text-xs font-semibold text-slate-300 block">Select Campaign Creative Hook:</label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div onclick="selectPitchAngle('energy_aesthetic')" class="hud-card p-2.5 rounded-xl cursor-pointer ${state.pitchAngle === 'energy_aesthetic' ? 'selected' : ''}">
-                <span class="text-xs font-bold text-teal-300 block">"Study &amp; Hustle Fuel"</span>
-                <span class="text-[11px] text-slate-400">15s creator challenges + campus pop-up QR sampling.</span>
+              <div onclick="selectPitchAngle('campus_energy')" class="hud-card p-2.5 rounded-xl cursor-pointer ${state.pitchAngle === 'campus_energy' ? 'selected' : ''}">
+                <span class="text-xs font-bold text-orange-300 block">"Campus Study Fuel"</span>
+                <span class="text-[11px] text-slate-400">15s creator reels + campus QR tasting pop-up.</span>
               </div>
-              <div onclick="selectPitchAngle('price_discount')" class="hud-card p-2.5 rounded-xl cursor-pointer ${state.pitchAngle === 'price_discount' ? 'selected' : ''}">
-                <span class="text-xs font-bold text-indigo-300 block">"HK$2 Off Coupon Blast"</span>
-                <span class="text-[11px] text-slate-400">Generic discount banners focused purely on price cuts.</span>
+              <div onclick="selectPitchAngle('discount_blast')" class="hud-card p-2.5 rounded-xl cursor-pointer ${state.pitchAngle === 'discount_blast' ? 'selected' : ''}">
+                <span class="text-xs font-bold text-blue-300 block">"HK$2 Price Discount"</span>
+                <span class="text-[11px] text-slate-400">Generic price-cut banners without brand storytelling.</span>
               </div>
             </div>
           </div>
 
-          <div class="p-3 rounded-xl bg-slate-950/80 border border-indigo-500/30 space-y-2">
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-blue-500/30 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-indigo-300 uppercase"><i class="fa-solid fa-waveform-lines mr-1"></i>VR Voice Pitch Teleprompter</span>
-              <span class="text-[10px] text-emerald-400 mono">Mic Clarity: 96%</span>
+              <span class="text-[11px] font-bold text-blue-300 uppercase"><i class="fa-solid fa-microphone-lines mr-1"></i>VR Proposal Summary Script</span>
+              <span class="text-[10px] text-emerald-400 mono">Ready to Present</span>
             </div>
             <p class="text-xs italic text-slate-200 leading-relaxed">
-              "Hi Alex, for NovaBrew's Gen-Z launch, we recommend allocating HK$50,000 across TikTok, Xiaohongshu KOLs, and YouTube Shorts—combining creator taste-tests with campus QR trials to surpass our 30% brand recall target."
+              "For NovaBrew's Gen-Z launch, we allocate HK$50,000 across Instagram Reels, TikTok creators, and YouTube Shorts—paired with campus QR sampling to exceed our +30% brand recall target."
             </p>
           </div>
         `;
       } else if (state.currentStep === 5) {
         const overall = Math.round((state.scores.strategy + state.scores.budget + state.scores.pitch) / 3);
-        aiText.innerHTML = `"Outstanding pitch! You scored <strong>${overall}/100</strong>. Your digital channel synergy and budget discipline exceeded agency benchmarks. Ready for your next internship module!"`;
+        if (!isFree) {
+          aiText.innerHTML = `"Well done! You achieved <strong>${overall}/100</strong>. Your audience targeting and digital channel ROI were spot-on. Review your personalized coaching report on the right."`;
+        }
         container.innerHTML = `
-          <div class="flex items-center justify-between p-3.5 rounded-xl bg-gradient-to-r from-indigo-600/25 to-teal-500/25 border border-teal-400/40">
+          <div class="flex items-center justify-between p-3.5 rounded-xl bg-gradient-to-r from-blue-600/25 to-orange-500/25 border border-orange-400/40">
             <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-300">Internship Competency Rating</span>
-              <h3 class="text-xl font-extrabold text-white mt-0.5">Distinction • ${overall} / 100</h3>
-              <p class="text-[11px] text-slate-300">Badge Earned: <strong>Digital Campaign Strategist</strong></p>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-orange-300">${isFree ? 'Basic Performance Summary (Free Trial)' : 'Personalized AI Performance Report'}</span>
+              <h3 class="text-xl font-bold text-white mt-0.5">Score: ${overall} / 100</h3>
+              <p class="text-[11px] text-slate-300">Completed: Digital Media &amp; Marketing Internship</p>
             </div>
-            <div class="w-14 h-14 rounded-2xl bg-teal-400/20 border border-teal-400 flex items-center justify-center text-teal-300 text-2xl font-extrabold mono">
-              A+
+            <div class="w-12 h-12 rounded-xl bg-orange-500/20 border border-orange-400 flex items-center justify-center text-orange-300 text-xl font-bold mono">
+              A
             </div>
           </div>
 
           <div class="grid grid-cols-3 gap-2 text-center">
             <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-              <span class="text-[10px] text-slate-400 block">Audience Fit</span>
-              <span class="mono text-sm font-bold text-teal-400">${state.scores.strategy}%</span>
+              <span class="text-[10px] text-slate-400 block">Targeting</span>
+              <span class="mono text-sm font-bold text-blue-400">${state.scores.strategy}%</span>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
               <span class="text-[10px] text-slate-400 block">Budget ROI</span>
-              <span class="mono text-sm font-bold text-indigo-400">${state.scores.budget}%</span>
+              <span class="mono text-sm font-bold text-orange-400">${state.scores.budget}%</span>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-              <span class="text-[10px] text-slate-400 block">Pitch Delivery</span>
-              <span class="mono text-sm font-bold text-cyan-400">${state.scores.pitch}%</span>
+              <span class="text-[10px] text-slate-400 block">Pitch</span>
+              <span class="mono text-sm font-bold text-sky-400">${state.scores.pitch}%</span>
             </div>
           </div>
 
-          <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 text-xs space-y-1">
-            <div class="font-bold text-teal-300"><i class="fa-solid fa-lightbulb mr-1.5"></i>AI Supervisor Personalized Coaching Tip:</div>
-            <p class="text-slate-300 text-[11px] leading-relaxed">
-              Strong alignment between Gen-Z short-video habits and creator seeding. Next time, reserve 10% of budget for Week-3 retargeting ads to boost conversion.
-            </p>
-          </div>
+          ${isFree ? `
+            <div class="p-3 rounded-xl bg-orange-500/15 border border-orange-400/40 text-xs flex items-center justify-between gap-2">
+              <span class="text-orange-200"><i class="fa-solid fa-lock mr-1.5"></i>Unlock detailed AI rubric coaching &amp; more missions with Premium (HK$199/sem).</span>
+              <button onclick="setAccessPlan('premium')" class="px-2.5 py-1.5 rounded-lg bg-orange-600 text-white font-bold text-[11px] shrink-0 cursor-pointer">Upgrade</button>
+            </div>
+          ` : `
+            <div class="p-3 rounded-xl bg-slate-950/75 border border-slate-800 text-xs space-y-1">
+              <div class="font-bold text-orange-300"><i class="fa-solid fa-sparkles mr-1.5"></i>AI Supervisor Personalized Coaching:</div>
+              <p class="text-slate-300 text-[11px] leading-relaxed">
+                Excellent alignment between Gen-Z mobile habits and short-video seeding. Recommendation: reserve 10% of ad spend for Week-3 retargeting ads to maximize repeat purchases.
+              </p>
+            </div>
+          `}
         `;
       }
 
@@ -845,131 +866,81 @@
       updateTelemetryUI();
     }
 
-    // Interactive User Handlers
-    function goToStep(step) {
-      state.currentStep = step;
-      renderStepContent();
-    }
-
-    function nextStep() {
-      if (state.currentStep < 5) {
-        state.currentStep++;
-      } else {
-        state.currentStep = 1;
-      }
-      renderStepContent();
-    }
-
-    function prevStep() {
-      if (state.currentStep > 1) {
-        state.currentStep--;
-        renderStepContent();
-      }
-    }
-
-    function selectPersona(id) {
-      state.selectedPersona = id;
-      renderStepContent();
-    }
-
-    function toggleChannel(key) {
-      state.channels[key].selected = !state.channels[key].selected;
-      renderStepContent();
-    }
-
-    function selectPitchAngle(angle) {
-      state.pitchAngle = angle;
-      renderStepContent();
-    }
+    function goToStep(step) { state.currentStep = step; renderStepContent(); }
+    function nextStep() { state.currentStep = state.currentStep < 5 ? state.currentStep + 1 : 1; renderStepContent(); }
+    function prevStep() { if (state.currentStep > 1) { state.currentStep--; renderStepContent(); } }
+    function selectPersona(id) { state.selectedPersona = id; renderStepContent(); }
+    function toggleChannel(key) { state.channels[key].selected = !state.channels[key].selected; renderStepContent(); }
+    function selectPitchAngle(angle) { state.pitchAngle = angle; renderStepContent(); }
 
     function pulseSupervisor() {
       const card = document.getElementById('supervisor-card');
-      card.classList.add('ring-2', 'ring-teal-400');
-      setTimeout(() => card.classList.remove('ring-2', 'ring-teal-400'), 900);
+      card.classList.add('ring-2', 'ring-orange-400');
+      setTimeout(() => card.classList.remove('ring-2', 'ring-orange-400'), 900);
       askAiHint();
     }
 
     function askAiHint() {
+      if (state.accessPlan === 'free') {
+        setAccessPlan('premium');
+        return;
+      }
       const hints = {
-        1: `"Hint: NovaBrew needs +30% brand recall among 18–25 year olds with HK$50,000. Click 'Start Audience Research' to inspect demographic data."`,
-        2: `"Hint: Gen-Z university commuters consume short-form video daily—select the first persona card for a 94% audience match."`,
-        3: `"Hint: Keep total spend at or below HK$50,000 by combining TikTok/Reels, Xiaohongshu KOLs, and YouTube Shorts."`,
-        4: `"Hint: The 'Study & Hustle Fuel' creator challenge resonates much better with Gen-Z than generic price coupons."`,
-        5: `"You've completed the MVP simulation! Click 'Auto-Demo (35s)' at the top right anytime to record a clean video for your presentation."`
+        1: `"Tip: Focus on NovaBrew's HK$50,000 budget and +30% Gen-Z recall KPI before moving to customer research."`,
+        2: `"Tip: Gen-Z university students (18–25) have a 94% match with NovaBrew's cold brew product."`,
+        3: `"Tip: Combine Instagram Reels, TikTok, and YouTube Shorts to stay right on the HK$50,000 budget."`,
+        4: `"Tip: 'Campus Study Fuel' drives authentic creator engagement compared to generic price discounts."`,
+        5: `"Simulation complete! Click 'Auto-Demo (35s)' in the top right to record a smooth demo for Slide 6."`
       };
       document.getElementById('ai-dialogue-text').innerHTML = hints[state.currentStep];
     }
 
-    function toggleHudVisibility() {
-      state.hudVisible = !state.hudVisible;
-      const hud = document.getElementById('workspace-hud');
-      const btn = document.getElementById('btn-toggle-hud');
-      if (state.hudVisible) {
-        hud.style.opacity = '1';
-        hud.style.pointerEvents = 'none';
-        btn.innerHTML = '<i class="fa-solid fa-eye mr-1"></i><span class="hidden sm:inline">3D View</span>';
-      } else {
-        hud.style.opacity = '0.08';
-        btn.innerHTML = '<i class="fa-solid fa-eye-slash mr-1"></i><span class="hidden sm:inline">Show HUD</span>';
-      }
-    }
-
     // =========================================================================
-    // 4. 35-SECOND AUTO-DEMO WALKTHROUGH (FOR SCREEN RECORDING SLIDE 6)
+    // 5. 35-SECOND AUTO-DEMO WALKTHROUGH
     // =========================================================================
     function toggleAutoDemo() {
-      if (state.autoDemoActive) {
-        stopAutoDemo();
-      } else {
-        startAutoDemo();
-      }
+      if (state.autoDemoActive) stopAutoDemo();
+      else startAutoDemo();
     }
 
     function startAutoDemo() {
       state.autoDemoActive = true;
       state.demoSeconds = 0;
+      setAccessPlan('premium');
       state.currentStep = 1;
-      state.selectedPersona = 'genz_commuters';
+      state.selectedPersona = 'genz_students';
+      state.channels.instagram.selected = true;
       state.channels.tiktok.selected = true;
-      state.channels.xhs.selected = true;
       state.channels.youtube.selected = true;
-      state.channels.print.selected = false;
-      state.pitchAngle = 'energy_aesthetic';
+      state.channels.mtr.selected = false;
+      state.pitchAngle = 'campus_energy';
       renderStepContent();
 
       document.getElementById('demo-banner').classList.remove('hidden');
       document.getElementById('demo-icon').className = 'fa-solid fa-stop';
       document.getElementById('demo-btn-text').textContent = 'Stop Demo';
 
-      const timelineCaptions = [
-        { sec: 0, step: 1, text: '1/5 Reviewing NovaBrew Client Brief in 3D VR Office...' },
-        { sec: 7, step: 2, text: '2/5 Analyzing Gen-Z Target Audience Insights...' },
-        { sec: 14, step: 3, text: '3/5 Optimizing HK$50K Social Media Channel Mix...' },
-        { sec: 21, step: 4, text: '4/5 Pitching Campaign to AI Director Alex Chen...' },
-        { sec: 28, step: 5, text: '5/5 Receiving AI Performance Scorecard & Coaching...' }
+      const cues = [
+        { sec: 0, step: 1, text: 'Task 1/5: Understanding NovaBrew Client Brief...' },
+        { sec: 7, step: 2, text: 'Task 2/5: Researching Gen-Z Target Customers...' },
+        { sec: 14, step: 3, text: 'Task 3/5: Selecting Digital Marketing Channels...' },
+        { sec: 21, step: 4, text: 'Task 4/5: Presenting Marketing Proposal to AI Boss...' },
+        { sec: 28, step: 5, text: 'Task 5/5: Receiving Personalized AI Feedback...' }
       ];
 
       state.demoInterval = setInterval(() => {
         state.demoSeconds++;
         const pct = Math.min(100, (state.demoSeconds / 35) * 100);
         document.getElementById('demo-progress-fill').style.width = `${pct}%`;
-        const formatted = String(state.demoSeconds).padStart(2, '0');
-        document.getElementById('demo-timer').textContent = `00:${formatted} / 00:35`;
-
-        // Gentle automatic VR head-look sway during demo
+        document.getElementById('demo-timer').textContent = `00:${String(state.demoSeconds).padStart(2, '0')} / 00:35`;
         userYaw = Math.sin(state.demoSeconds * 0.35) * 0.14;
 
-        const cue = timelineCaptions.find(c => c.sec === state.demoSeconds);
+        const cue = cues.find(c => c.sec === state.demoSeconds);
         if (cue) {
           document.getElementById('demo-caption').textContent = cue.text;
-          if (state.currentStep !== cue.step) {
-            goToStep(cue.step);
-          }
+          if (state.currentStep !== cue.step) goToStep(cue.step);
         }
-
-        if (state.demoSeconds >= 35) {
-          stopAutoDemo();
-        }
+        if (state.demoSeconds >= 35) stopAutoDemo();
       }, 1000);
     }
 
@@ -982,10 +953,9 @@
       document.getElementById('demo-btn-text').textContent = 'Auto-Demo (35s)';
     }
 
-    // Boot Application
     window.onload = function () {
       init3DScene();
-      renderStepContent();
+      setAccessPlan('premium');
       animate();
     };
   </script>
